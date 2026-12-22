@@ -1,0 +1,16 @@
+// DSL aturan penamaan Java dengan lingkup bersarang dan larangan duplikat
+program: perintah+
+perintah: aturan | larangan_duplikat
+aturan: CHECK JENIS USES GAYA ";"
+larangan_duplikat: FORBID DUPLICATE FOR JENIS ";"
+
+CHECK: /\bcheck\b/
+USES: /\buses\b/
+FORBID: /\bforbid\b/
+DUPLICATE: /\bduplicate\b/
+FOR: /\bfor\b/
+JENIS: /\b(?:class|interface|enum|enum_constant|field|constant|method|parameter|local)\b/
+GAYA: /\b(?:PascalCase|camelCase|snake_case|UPPER_SNAKE_CASE)\b/
+
+%import common.WS
+%ignore WS

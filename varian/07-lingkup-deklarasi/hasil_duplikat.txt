@@ -1,0 +1,92 @@
+$ python pipeline.py aturan.dsl contoh_duplikat.java
+PARSE TREE DSL (LARK)
+program
+  perintah
+    aturan
+      check
+      class
+      uses
+      PascalCase
+  perintah
+    aturan
+      check
+      interface
+      uses
+      PascalCase
+  perintah
+    aturan
+      check
+      enum
+      uses
+      PascalCase
+  perintah
+    aturan
+      check
+      enum_constant
+      uses
+      UPPER_SNAKE_CASE
+  perintah
+    aturan
+      check
+      field
+      uses
+      camelCase
+  perintah
+    aturan
+      check
+      constant
+      uses
+      UPPER_SNAKE_CASE
+  perintah
+    aturan
+      check
+      method
+      uses
+      camelCase
+  perintah
+    aturan
+      check
+      parameter
+      uses
+      camelCase
+  perintah
+    aturan
+      check
+      local
+      uses
+      snake_case
+  perintah
+    larangan_duplikat
+      forbid
+      duplicate
+      for
+      field
+
+TREE-SITTER CST
+(program (class_declaration name: (identifier) body: (class_body (class_declaration name: (identifier) body: (class_body (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier))) (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier))))))) (class_declaration name: (identifier) body: (class_body (class_declaration name: (identifier) body: (class_body (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier))))))) (class_declaration name: (identifier) body: (class_body (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block (class_declaration name: (identifier) body: (class_body (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier))))))))))
+
+Baris | Jenis          | Nama             | Konvensi          | Status      | Keterangan
+1     | class          | Luar             | PascalCase        | VALID       | 
+2     | class          | Detail           | PascalCase        | VALID       | 
+3     | field          | nilai            | camelCase         | VALID       | 
+4     | field          | nilai            | camelCase         | TIDAK VALID | duplikat di lingkup Luar.Detail
+7     | class          | Lain             | PascalCase        | VALID       | 
+8     | class          | Detail           | PascalCase        | VALID       | 
+9     | field          | nilai            | camelCase         | VALID       | 
+12    | class          | LainLagi         | PascalCase        | VALID       | 
+13    | method         | proses           | camelCase         | VALID       | 
+14    | class          | Detail           | PascalCase        | VALID       | 
+15    | field          | nilai            | camelCase         | VALID       | 
+
+Lingkup (jumlah identifier):
+  -: 3
+  Lain: 1
+  Lain.Detail: 1
+  LainLagi: 1
+  LainLagi.proses(): 1
+  LainLagi.proses().Detail: 1
+  Luar: 1
+  Luar.Detail: 2
+Duplikat: Luar.Detail.nilai (2x)
+11 identifier, 1 tidak valid
+(kode keluar 1)

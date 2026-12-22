@@ -455,6 +455,19 @@ def build_variant(cfg):
     doc.add_heading("Soal 4. Pipeline Interpreter", level=1)
     tulis_blok(doc, blok_soal4(cfg, hasil))
 
+    if cfg.get("hasil_tambahan"):
+        nama_berkas, judul = cfg["hasil_tambahan"]
+        lain = baca_hasil(folder, nama_berkas)
+        tulis_blok(doc, [
+            {"jenis": "sub", "text": judul},
+            {"jenis": "paragraf", "text":
+                "Hasil pemeriksaan (keluaran asli): " + lain["ringkas"]
+                + " (kode keluar " + lain["keluar"] + ")."},
+            {"jenis": "tabel", "header": lain["header"], "rows": lain["rows"],
+             "widths": cfg["result_widths"],
+             "code_cols": cfg.get("result_code_cols", (2, 3))},
+        ])
+
     if cfg.get("soal5"):
         doc.add_heading(cfg.get("judul5", "Soal 5. Pengujian dan Perbaikan"), level=1)
         tulis_blok(doc, cfg["soal5"])
@@ -1364,6 +1377,183 @@ def susun_config():
         "closing": [
             "Gunakan varian ini jika Soal 5 meminta pengujian, penanganan error, atau aturan yang tidak lengkap.",
             "Semua keluaran di PDF ini berasal dari hasil.txt dan hasil_uji.txt keluaran uji nyata.",
+        ],
+    })
+
+    # ---------------- Variant 07 ----------------
+    ebnf7 = (VAR / "07-lingkup-deklarasi" / "grammar.ebnf").read_text(encoding="utf-8").rstrip()
+    configs.append({
+        "folder": "07-lingkup-deklarasi",
+        "slug": "07-lingkup-deklarasi",
+        "title": "07. Lingkup dan Deklarasi Tersembunyi",
+        "summary": [
+            "Memeriksa sembilan jenis identifier Java, termasuk deklarasi yang tersembunyi di dalam interface, enum, perulangan, try-with-resources, catch, lambda, dan class bersarang.",
+            "Bentuk DSL: check ... uses ..., forbid duplicate for field ....",
+            "Source Java: 32 identifier, 5 tidak valid. Duplikat field dihitung per lingkup, bukan per nama class sederhana.",
+            "Uji tambahan contoh_duplikat.java: 11 identifier, 1 tidak valid. Class Detail bernama sama di tiga lingkup; hanya duplikat di lingkup yang sama yang ditolak.",
+            "Deklarasi seperti MAKS_DOSIS, namaPasien, e, teks, a, b, dan data tidak muncul sebagai field_declaration atau local_variable_declaration biasa, sehingga ekstraksi harus mengenali node Tree-sitter yang tepat.",
+        ],
+        "case_a": [
+            "Tim pengembang aplikasi klinik ingin memeriksa seluruh nama deklarasi Java, termasuk yang berada di dalam interface, enum, perulangan, try-with-resources, catch, lambda, dan class bersarang. Aturan disimpan di aturan.dsl.",
+            "Setiap deklarasi dicatat bersama lingkup class pembungkusnya. Field yang dideklarasikan dua kali dalam lingkup yang sama harus ditolak, sedangkan field bernama sama di class berbeda tidak dianggap duplikat.",
+        ],
+        "case_b": [
+            "Aturan penamaan memakai empat konvensi standar. Konvensi snake_case dipakai untuk variabel lokal, termasuk variabel for-each, try-with-resources, dan variabel loop biasa.",
+        ],
+        "mapping": [
+            ["class", "PascalCase"], ["interface", "PascalCase"], ["enum", "PascalCase"],
+            ["enum_constant", "UPPER_SNAKE_CASE"], ["field", "camelCase"],
+            ["constant", "UPPER_SNAKE_CASE"], ["method", "camelCase"],
+            ["parameter", "camelCase"], ["local", "snake_case"],
+        ],
+        "extra_rules": [
+            ["forbid duplicate for field;", "Tolak kemunculan kedua dan berikutnya dari field bernama sama dalam lingkup class yang sama."],
+        ],
+        "b_notes": [
+            "Field interface seperti int MAKS_DOSIS = 3; otomatis static final di Java, jadi masuk constant.",
+            "Lingkup ditulis sebagai jalur class bertingkat, misalnya RuangKlinik.Catatan atau RuangKlinik.periksaPasien().RekamLokal.",
+            "Duplikat dihitung per (lingkup, nama). Class Detail di lingkup Luar dan Detail di lingkup Lain tidak dianggap duplikat.",
+        ],
+        "konvensi": konvensi_standar(),
+        "tokens": [
+            ["CHECK", r"\bcheck\b", "check", "kata perintah"],
+            ["USES", r"\buses\b", "uses", "penghubung"],
+            ["FORBID", r"\bforbid\b", "forbid", "kata perintah larangan"],
+            ["DUPLICATE", r"\bduplicate\b", "duplicate", "jenis larangan duplikat"],
+            ["FOR", r"\bfor\b", "for", "penghubung larangan"],
+            ["JENIS", r"\b(?:class|interface|enum|enum_constant|field|constant|method|parameter|local)\b", "enum_constant", "jenis identifier"],
+            ["GAYA", r"\b(?:PascalCase|camelCase|snake_case|UPPER_SNAKE_CASE)\b", "camelCase", "nama konvensi"],
+            ["SEMICOLON", ";", ";", "penutup perintah"],
+            ["WHITESPACE", r"\s+", "spasi/baris baru", "diabaikan lexer"],
+        ],
+        "token_blocks": [
+            {"jenis": "bullet", "items": [
+                r"Batas kata \b mencegah enum cocok pada enum_constant dan mencegah FOR cocok pada awal forbid. Lexer memilih teks terpanjang yang cocok.",
+                "SEMICOLON adalah literal ; pada grammar dan wajib ada di akhir setiap perintah.",
+                "Spasi, tab, dan baris baru dikenali WHITESPACE lalu diabaikan; spasi tidak muncul di parse tree.",
+                "Nama jenis dan nama konvensi adalah kata kunci DSL, bukan pola nama identifier. Pola nama diperiksa interpreter.",
+            ]},
+        ],
+        "regex_notes": [
+            r"Tabel memakai ^...$ agar batas awal dan akhir terlihat. Pipeline memakai re.fullmatch sehingga seluruh nama diperiksa.",
+            "Aturan B mengizinkan angka setelah huruf pertama dan kapital berurutan. Karena itu PascalCase dan camelCase memakai [A-Za-z0-9]* setelah huruf pertama.",
+            r"snake_case dan UPPER_SNAKE_CASE memakai (?:...)+ setelah setiap garis bawah. Garis bawah di awal, akhir, atau dobel ditolak.",
+            "Regex konvensi hanya memeriksa bentuk nama. Duplikat field membutuhkan pasangan (lingkup, nama), yang dihitung interpreter.",
+        ],
+        "ebnf": ebnf7,
+        "ebnf_notes": [
+            ["program = perintah , { perintah } ;", "Minimal satu perintah; setiap perintah adalah aturan atau larangan_duplikat."],
+            ["perintah = aturan | larangan_duplikat ;", "Dua bentuk perintah yang boleh ditulis pengguna."],
+            ["aturan = \"check\" , jenis , \"uses\" , konvensi , \";\" ;", "Pemetaan satu jenis ke satu konvensi."],
+            ["larangan_duplikat = \"forbid\" , \"duplicate\" , \"for\" , jenis , \";\" ;", "Larangan duplikat untuk satu jenis; pada contoh dipakai field."],
+            ["jenis = ... ; konvensi = ...", "Daftar pilihan jenis (9 jenis) dan nama konvensi."],
+        ],
+        "ebnf_extra": [
+            "EBNF tidak mengatur lingkup. Lingkup class dihitung interpreter dari posisi node di CST Tree-sitter.",
+            "Di Lark, program: perintah+ lalu perintah memilih aturan | larangan_duplikat.",
+            "Nama jenis dan nama konvensi ditulis persis dan peka huruf besar-kecil.",
+        ],
+        "dsl_examples": [
+            {"jenis": "paragraf", "text": "Benar: check constant uses UPPER_SNAKE_CASE;"},
+            {"jenis": "kode", "text": "check constant uses UPPER_SNAKE_CASE;"},
+            {"jenis": "bullet", "items": [
+                "Diturunkan dari aturan -> CHECK JENIS USES GAYA SEMICOLON.",
+                "JENIS memilih constant dan GAYA memilih UPPER_SNAKE_CASE. Parser selesai di titik koma.",
+            ]},
+            {"jenis": "paragraf", "text": "Salah: check constant UPPER_SNAKE_CASE;"},
+            {"jenis": "bullet", "items": [
+                "Setelah constant, parser mengharapkan USES. Token berikutnya UPPER_SNAKE_CASE (GAYA), sehingga parsing gagal.",
+                "forbid duplicate field; juga gagal karena kata for wajib ada sebelum jenis.",
+                "check field uses camelCase; dua kali untuk field lolos parser tetapi ditolak interpreter sebagai aturan ganda.",
+            ]},
+        ],
+        "kind_map": [
+            ["class", "class_declaration, field name. Lingkup baru = nama class."],
+            ["interface", "interface_declaration, field name. Lingkup baru = nama interface."],
+            ["enum", "enum_declaration, field name. Lingkup baru = nama enum."],
+            ["enum_constant", "enum_constant di dalam enum_body, field name."],
+            ["field", "variable_declarator yang parent-nya field_declaration tanpa static+final."],
+            ["constant", "variable_declarator yang parent-nya field_declaration dengan static+final, atau di dalam constant_declaration (field interface)."],
+            ["method", "method_declaration, field name. Lingkup baru = <lingkup>.<nama>()."],
+            ["parameter", "formal_parameter (method, record component, lambda bertipe), catch_formal_parameter, atau parameter lambda tanpa tipe (identifier atau inferred_parameters)."],
+            ["local", "variable_declarator yang parent-nya local_variable_declaration, enhanced_for_statement (field name), atau resource (try-with-resources, field name)."],
+        ],
+        "tree_notes": [
+            "Setiap deklarasi membawa daftar lingkup: nama class bertingkat, lalu nama method dengan tanda (), misalnya RuangKlinik.periksaPasien().RekamLokal.",
+            "Field interface memakai node constant_declaration, bukan field_declaration. Variabel for-each memakai field name pada enhanced_for_statement dan tidak memiliki variable_declarator.",
+            "Parameter catch memakai catch_formal_parameter. Lambda tanpa tipe memakai field parameters berisi identifier (satu parameter) atau inferred_parameters (beberapa parameter).",
+            "Class bersarang dan class lokal masing-masing membuka lingkup baru. Duplikat field dihitung dengan kunci (lingkup, nama), sehingga Detail di lingkup Luar dan Detail di lingkup Lain tidak dianggap duplikat.",
+            "contoh_duplikat.java sengaja tidak dapat dikompilasi karena mendeklarasikan field nilai dua kali di class Luar.Detail. Berkas ini dipakai untuk menguji duplikat per lingkup.",
+        ],
+        "pipeline_steps": [
+            "Lark mem-parsing aturan.dsl menjadi kamus jenis -> konvensi dan himpunan jenis yang diperiksa duplikatnya.",
+            "Tree-sitter menelusuri contoh.java secara preorder. Setiap class, interface, dan enum membuka lingkup baru; setiap method menambah nama method dengan () ke lingkup.",
+            "Interpreter memeriksa pola konvensi untuk setiap nama. Untuk jenis yang ada di himpunan duplikat, kunci (lingkup, nama) dihitung.",
+            "Kesalahan dikumpulkan sebagai alasan. Satu alasan saja sudah membuat status TIDAK VALID.",
+            "Tabel dicetak beserta ringkasan duplikat; program mengembalikan kode keluar 1.",
+        ],
+        "pipeline_snippet":
+            "if x[\"jenis\"] in cek_ganda:\n"
+            "    kunci = (x[\"lingkup\"], x[\"nama\"])\n"
+            "    kemunculan[kunci] = kemunculan.get(kunci, 0) + 1\n"
+            "    if kemunculan[kunci] > 1:\n"
+            "        alasan.append(f\"duplikat di lingkup {x['lingkup']}\")",
+        "pipeline_notes": [
+                    "Tabel memuat 32 identifier: 27 VALID dan 5 TIDAK VALID (selesai, batasHarian, NomorAntrean, JumlahObat, namaPasien).",
+                    "Daftar lingkup dicetak setelah tabel. Lingkup bertingkat memakai nama class dan nama method dengan tanda (), misalnya RuangKlinik.periksaPasien().RekamLokal.",
+            "contoh_duplikat.java memuat 11 identifier dan 1 TIDAK VALID: field nilai kedua di lingkup Luar.Detail. Field nilai di Lain.Detail dan LainLagi.proses().Detail tetap VALID.",
+            "Class Detail muncul tiga kali dengan nama sama, tetapi hanya dua baris field nilai di lingkup Luar.Detail yang berbagi kunci duplikat.",
+            "Kesalahan sintaks DSL dan aturan ganda menghasilkan kode keluar 2; source Java rusak juga menghasilkan kode keluar 2.",
+        ],
+        "result_widths": [1.1, 2.5, 2.9, 3.1, 2.3, 4.7],
+        "result_code_cols": (2, 3),
+        "hasil_tambahan": ("hasil_duplikat.txt",
+                            "Hasil contoh_duplikat.java (duplikat per lingkup)"),
+        "soal5": [
+            {"jenis": "sub", "text": "Perbaikan lima nama yang tidak valid"},
+            {"jenis": "tabel", "header": ["Nama awal", "Usulan", "Alasan"],
+             "rows": [
+                 ["selesai", "SELESAI", "enum_constant wajib UPPER_SNAKE_CASE"],
+                 ["batasHarian", "BATAS_HARIAN", "constant wajib UPPER_SNAKE_CASE"],
+                 ["NomorAntrean", "nomorAntrean", "field wajib camelCase"],
+                 ["JumlahObat", "jumlahObat", "field wajib camelCase di lingkup RuangKlinik.Catatan"],
+                 ["namaPasien", "nama_pasien", "local wajib snake_case"],
+             ], "widths": [3.4, 3.4, 9.8], "code_cols": (0, 1)},
+            {"jenis": "sub", "text": "Kasus batas untuk deklarasi tersembunyi"},
+            {"jenis": "tabel", "header": ["No", "Source", "Hasil yang diharapkan"],
+             "rows": [
+                 ["1", "interface BatasObat { int MAKS_DOSIS = 3; }",
+                  "MAKS_DOSIS muncul sebagai constant karena node constant_declaration."],
+                 ["2", "for (String namaPasien : antrean) { }",
+                  "namaPasien muncul sebagai local, TIDAK VALID karena snake_case."],
+                 ["3", "catch (RuntimeException e) { }",
+                  "e muncul sebagai parameter catch, VALID camelCase."],
+                 ["4", "(a, b) -> a + b",
+                  "a dan b muncul sebagai parameter lambda, VALID camelCase."],
+                 ["5", "class Luar { class Detail { int nilai; int nilai; } }",
+                  "nilai pertama VALID; nilai kedua TIDAK VALID duplikat di lingkup Luar.Detail."],
+                 ["6", "class Luar { class Detail { int nilai; } } dan class Lain { class Detail { int nilai; } }",
+                  "Kedua field nilai VALID karena lingkup Luar.Detail dan Lain.Detail berbeda."],
+             ], "widths": [0.8, 7.4, 8.4], "code_cols": (1,)},
+            {"jenis": "bullet", "items": [
+                "Kesalahan nama dilaporkan per identifier. Lingkup ikut dicetak agar alasan duplikat dapat dilacak.",
+                "contoh_duplikat.java sengaja tidak dapat dikompilasi karena mendeklarasikan field nilai dua kali di class Luar.Detail. Dua class Detail lainnya hanya dipakai untuk membuktikan pemisahan lingkup.",
+            ]},
+        ],
+        "files": [
+            ["aturan.dsl", "Aturan penamaan dan larangan duplikat field per lingkup."],
+            ["contoh.java", "Source Java dengan deklarasi tersembunyi dan class bersarang."],
+            ["contoh_duplikat.java", "Source Java dengan field ganda di lingkup sama dan class Detail di tiga lingkup."],
+            ["grammar.ebnf", "Jawaban tertulis Soal 2."],
+            ["grammar.lark", "Grammar Lark untuk Soal 3."],
+            ["pipeline.py", "Ekstraksi Tree-sitter berlingkup dan interpreter (Soal 3 dan 4)."],
+            ["uji.py", "Menjalankan uji dan menulis hasil.txt serta hasil_duplikat.txt."],
+            ["hasil.txt", "Keluaran asli contoh.java: parse tree, CST, tabel 32 identifier."],
+            ["hasil_duplikat.txt", "Keluaran asli contoh_duplikat.java: tabel 11 identifier dan ringkasan duplikat."],
+        ],
+        "closing": [
+            "Gunakan varian ini bila source memuat interface dengan konstanta, for-each, try-with-resources, catch, lambda, atau class bersarang.",
+            "Tabel hasil di PDF ini berasal dari hasil.txt dan hasil_duplikat.txt keluaran uji nyata.",
         ],
     })
 

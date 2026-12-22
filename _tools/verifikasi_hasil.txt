@@ -4,6 +4,7 @@
 04-sintaks-alternatif: uji: LOLOS
 05-konvensi-ketat: uji: LOLOS
 06-uji-dan-error: uji: LOLOS
-PDF utama ok: Panduan_EAS_PLP_2B_Lengkap.pdf (1336118 byte)
-Arsip PDF varian ok: 6 berkas
+07-lingkup-deklarasi: uji: LOLOS
+PDF utama ok: Panduan_EAS_PLP_2B_Lengkap.pdf (1625063 byte)
+Arsip PDF varian ok: 7 berkas
 SEMUA LOLOS

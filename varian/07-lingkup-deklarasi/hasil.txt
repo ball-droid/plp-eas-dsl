@@ -1,0 +1,111 @@
+$ python pipeline.py aturan.dsl contoh.java
+PARSE TREE DSL (LARK)
+program
+  perintah
+    aturan
+      check
+      class
+      uses
+      PascalCase
+  perintah
+    aturan
+      check
+      interface
+      uses
+      PascalCase
+  perintah
+    aturan
+      check
+      enum
+      uses
+      PascalCase
+  perintah
+    aturan
+      check
+      enum_constant
+      uses
+      UPPER_SNAKE_CASE
+  perintah
+    aturan
+      check
+      field
+      uses
+      camelCase
+  perintah
+    aturan
+      check
+      constant
+      uses
+      UPPER_SNAKE_CASE
+  perintah
+    aturan
+      check
+      method
+      uses
+      camelCase
+  perintah
+    aturan
+      check
+      parameter
+      uses
+      camelCase
+  perintah
+    aturan
+      check
+      local
+      uses
+      snake_case
+  perintah
+    larangan_duplikat
+      forbid
+      duplicate
+      for
+      field
+
+TREE-SITTER CST
+(program (interface_declaration name: (identifier) body: (interface_body (constant_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters)))) (enum_declaration name: (identifier) body: (enum_body (enum_constant name: (identifier)) (enum_constant name: (identifier)) (enum_constant name: (identifier)))) (class_declaration name: (identifier) body: (class_body (field_declaration (modifiers) type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier)) declarator: (variable_declarator name: (identifier))) (class_declaration name: (identifier) body: (class_body (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier)) declarator: (variable_declarator name: (identifier))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters) body: (block)))) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters (formal_parameter type: (generic_type (scoped_type_identifier (scoped_type_identifier (type_identifier) (type_identifier)) (type_identifier)) (type_arguments (type_identifier))) name: (identifier))) body: (block (for_statement init: (local_variable_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal))) condition: (binary_expression left: (identifier) right: (decimal_integer_literal)) update: (update_expression (identifier)) body: (block)) (enhanced_for_statement type: (type_identifier) name: (identifier) value: (identifier) body: (block)) (try_with_resources_statement resources: (resource_specification (resource type: (scoped_type_identifier (scoped_type_identifier (type_identifier) (type_identifier)) (type_identifier)) name: (identifier) value: (object_creation_expression type: (scoped_type_identifier (scoped_type_identifier (type_identifier) (type_identifier)) (type_identifier)) arguments: (argument_list (string_literal (string_fragment)))))) body: (block (local_variable_declaration type: (integral_type) declarator: (variable_declarator name: (identifier) value: (decimal_integer_literal)))) (catch_clause (catch_formal_parameter (catch_type (type_identifier)) name: (identifier)) body: (block))) (local_variable_declaration type: (generic_type (scoped_type_identifier (scoped_type_identifier (scoped_type_identifier (type_identifier) (type_identifier)) (type_identifier)) (type_identifier)) (type_arguments (type_identifier) (type_identifier))) declarator: (variable_declarator name: (identifier) value: (lambda_expression parameters: (identifier) body: (method_invocation object: (identifier) name: (identifier) arguments: (argument_list))))) (local_variable_declaration type: (generic_type (scoped_type_identifier (scoped_type_identifier (scoped_type_identifier (type_identifier) (type_identifier)) (type_identifier)) (type_identifier)) (type_arguments (type_identifier) (type_identifier) (type_identifier))) declarator: (variable_declarator name: (identifier) value: (lambda_expression parameters: (inferred_parameters (identifier) (identifier)) body: (binary_expression left: (identifier) right: (identifier))))) (local_variable_declaration type: (generic_type (scoped_type_identifier (scoped_type_identifier (scoped_type_identifier (type_identifier) (type_identifier)) (type_identifier)) (type_identifier)) (type_arguments (type_identifier) (type_identifier))) declarator: (variable_declarator name: (identifier) value: (lambda_expression parameters: (formal_parameters (formal_parameter type: (type_identifier) name: (identifier))) body: (method_invocation object: (identifier) name: (identifier) arguments: (argument_list))))) (class_declaration name: (identifier) body: (class_body (field_declaration type: (integral_type) declarator: (variable_declarator name: (identifier))))))))))
+
+Baris | Jenis          | Nama             | Konvensi          | Status      | Keterangan
+1     | interface      | BatasObat        | PascalCase        | VALID       | 
+2     | constant       | MAKS_DOSIS       | UPPER_SNAKE_CASE  | VALID       | 
+3     | method         | catatDosis       | camelCase         | VALID       | 
+5     | enum           | StatusPasien     | PascalCase        | VALID       | 
+5     | enum_constant  | BARU             | UPPER_SNAKE_CASE  | VALID       | 
+5     | enum_constant  | DALAM_PERAWATAN  | UPPER_SNAKE_CASE  | VALID       | 
+5     | enum_constant  | selesai          | UPPER_SNAKE_CASE  | TIDAK VALID | tidak sesuai UPPER_SNAKE_CASE
+6     | class          | RuangKlinik      | PascalCase        | VALID       | 
+7     | constant       | BATAS_PASIEN     | UPPER_SNAKE_CASE  | VALID       | 
+7     | constant       | batasHarian      | UPPER_SNAKE_CASE  | TIDAK VALID | tidak sesuai UPPER_SNAKE_CASE
+8     | field          | nomorRuang       | camelCase         | VALID       | 
+8     | field          | NomorAntrean     | camelCase         | TIDAK VALID | tidak sesuai camelCase
+9     | class          | Catatan          | PascalCase        | VALID       | 
+10    | field          | jumlahKunjungan  | camelCase         | VALID       | 
+10    | field          | JumlahObat       | camelCase         | TIDAK VALID | tidak sesuai camelCase
+11    | method         | simpanCatatan    | camelCase         | VALID       | 
+13    | method         | periksaPasien    | camelCase         | VALID       | 
+13    | parameter      | antrean          | camelCase         | VALID       | 
+14    | local          | i                | snake_case        | VALID       | 
+15    | local          | namaPasien       | snake_case        | TIDAK VALID | tidak sesuai snake_case
+16    | local          | pembaca          | snake_case        | VALID       | 
+17    | local          | total_obat       | snake_case        | VALID       | 
+18    | parameter      | e                | camelCase         | VALID       | 
+19    | local          | panjang_nama     | snake_case        | VALID       | 
+19    | parameter      | teks             | camelCase         | VALID       | 
+20    | local          | jumlah_dua       | snake_case        | VALID       | 
+20    | parameter      | a                | camelCase         | VALID       | 
+20    | parameter      | b                | camelCase         | VALID       | 
+21    | local          | ubah             | snake_case        | VALID       | 
+21    | parameter      | data             | camelCase         | VALID       | 
+22    | class          | RekamLokal       | PascalCase        | VALID       | 
+22    | field          | kodeRekam        | camelCase         | VALID       | 
+
+Lingkup (jumlah identifier):
+  -: 3
+  BatasObat: 2
+  RuangKlinik: 6
+  RuangKlinik.Catatan: 3
+  RuangKlinik.periksaPasien(): 14
+  RuangKlinik.periksaPasien().RekamLokal: 1
+  StatusPasien: 3
+32 identifier, 5 tidak valid
+(kode keluar 1)

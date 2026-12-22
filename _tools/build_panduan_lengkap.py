@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gabungkan panduan enam varian menjadi satu PDF lengkap.
+"""Gabungkan panduan semua varian menjadi satu PDF lengkap.
 
 Nama  : Kemal Ardian
 NIM   : 251524053
@@ -36,6 +36,9 @@ VARIAN = [
     ("06-uji-dan-error", "Panduan_06_Uji_Dan_Error.pdf",
      "06. Uji dan Error",
      "komentar, DILEWATI, aturan ganda/rusak, ERROR"),
+    ("07-lingkup-deklarasi", "Panduan_07_Lingkup_Deklarasi.pdf",
+     "07. Lingkup dan Deklarasi Tersembunyi",
+     "lingkup bersarang, konstanta interface, for-each, catch, lambda"),
 ]
 
 
@@ -48,7 +51,7 @@ def buat_halaman_sampul(doc, halaman_varian):
         fontsize=11, fontname="hebo", align=1)
     page.insert_textbox(
         pymupdf.Rect(50, 82, 545, 138),
-        "Panduan Lengkap 6 Varian",
+        f"Panduan Lengkap {len(halaman_varian)} Varian",
         fontsize=22, fontname="hebo", align=1)
     page.insert_textbox(
         pymupdf.Rect(50, 142, 545, 164),
@@ -63,7 +66,7 @@ def buat_halaman_sampul(doc, halaman_varian):
 
     page.insert_textbox(
         pymupdf.Rect(50, 218, 545, 270),
-        "Satu PDF ini memuat enam varian simulasi EAS. Setiap varian berisi studi kasus "
+        f"Satu PDF ini memuat {len(halaman_varian)} varian simulasi EAS. Setiap varian berisi studi kasus "
         "karangan A/B/C, penjelasan Soal 1 (token dan regex), Soal 2 (EBNF), serta berkas "
         "dan keluaran nyata untuk Soal 3 dan 4. Soal 5 adalah prediksi pengujian.",
         fontsize=9.5, fontname="helv", align=0, lineheight=1.25)
@@ -150,7 +153,7 @@ def main():
         toc.append([1, judul, awal])
     out.set_toc(toc)
     out.set_metadata({
-        "title": "Panduan Lengkap 6 Varian Simulasi EAS PLP Teori 2B",
+        "title": f"Panduan Lengkap {len(VARIAN)} Varian Simulasi EAS PLP Teori 2B",
         "author": "Kemal Ardian",
         "subject": "DSL Pemeriksa Penamaan Identifier Java",
     })

@@ -141,7 +141,18 @@ Pipeline memakai `tree_sitter_java`. Perkiraan node:
 | enum constant | `enum_constant` |
 | type parameter | `type_parameter` lalu child `type_identifier` |
 
-Pemakaian identifier di ekspresi diabaikan karena hanya node deklarasi yang diambil.
+Varian 07 menambah beberapa node deklarasi yang sering terlewat:
+
+| Jenis | Node / aturan |
+|---|---|
+| konstanta interface | `constant_declaration`, ambil setiap `variable_declarator` di dalamnya |
+| variabel for-each | `enhanced_for_statement`, field `name` |
+| try-with-resources | `resource`, field `name` |
+| parameter catch | `catch_formal_parameter`, field `name` |
+| parameter lambda | `lambda_expression` field `parameters`: `identifier`, `inferred_parameters`, atau `formal_parameters` |
+| lingkup bersarang | jalur class bertingkat, misalnya `RuangKlinik.Catatan` atau `RuangKlinik.periksaPasien().RekamLokal` |
+
+Duplikat field dihitung dengan kunci `(lingkup, nama)`, bukan hanya nama class sederhana. Dengan begitu `Detail` di lingkup `Luar` dan `Detail` di lingkup `Lain` tidak dianggap duplikat. Pemakaian identifier di ekspresi diabaikan karena hanya node deklarasi yang diambil.
 
 ## 9. Alur pipeline interpreter
 

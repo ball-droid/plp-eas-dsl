@@ -8,9 +8,9 @@ Kumpulan varian proyek untuk bersiap EAS PLP dengan tema DSL pemeriksa penamaan 
 Semua studi kasus A/B/C adalah karangan sendiri karena isi bagian A/B/C dari kertas ujian tidak
 diketahui. Setiap varian berdiri sendiri dan sudah diuji dengan Python, Lark, dan Tree-sitter.
 
-Panduan belajar utama ada dalam satu PDF 36 halaman:
+Panduan belajar utama ada dalam satu PDF 44 halaman:
 [Panduan_EAS_PLP_2B_Lengkap.pdf](<Panduan_EAS_PLP_2B_Lengkap.pdf>). Isinya sampul, daftar
-varian dengan nomor halaman, lalu enam bagian varian. PDF per varian tetap disimpan sebagai arsip
+varian dengan nomor halaman, lalu tujuh bagian varian. PDF per varian tetap disimpan sebagai arsip
 di `_build/pdf_varian/`.
 
 Penekanan persiapan:
@@ -28,6 +28,7 @@ Penekanan persiapan:
 | `varian/04-sintaks-alternatif` | Sintaks `periksa ... pakai ...` dan jenis berbahasa Indonesia | 10 identifier, 5 tidak valid | 22-26 |
 | `varian/05-konvensi-ketat` | Empat konvensi ketat: tanpa angka, tanpa kapital berurutan | 12 identifier, 7 tidak valid | 27-31 |
 | `varian/06-uji-dan-error` | Komentar `//`, aturan kurang (`DILEWATI`), aturan ganda/rusak, source rusak | 10 identifier, 4 tidak valid, 2 dilewati | 32-36 |
+| `varian/07-lingkup-deklarasi` | Lingkup bersarang, konstanta interface, for-each, try-with-resources, catch, lambda, duplikat per lingkup | 32 identifier, 5 tidak valid; uji duplikat 11 identifier, 1 tidak valid | 37-44 |
 
 Ringkasan tertulis ada di [RINGKASAN_EBNF_REGEX.md](RINGKASAN_EBNF_REGEX.md).
 
@@ -45,7 +46,8 @@ varian/<nama>/
 ```
 
 Beberapa varian punya berkas uji tambahan (`aturan_local_camel.dsl`, `contoh_rusak.java`,
-`aturan_duplikat.dsl`, `aturan_rusak.dsl`, `contoh_tambahan.java`) yang dijelaskan di PDF.
+`aturan_duplikat.dsl`, `aturan_rusak.dsl`, `contoh_tambahan.java`, `contoh_duplikat.java`,
+`hasil_duplikat.txt`) yang dijelaskan di PDF.
 DOCX sumber panduan ada di `_build/docx/`, arsip PDF per varian di `_build/pdf_varian/`.
 
 ## Menjalankan
@@ -89,7 +91,7 @@ yang memakai `return` dan `static` sebagai nama; ekstraksi deklarasi tetap berha
    `hasil.txt` berubah selama pengujian; commit berkas hasil yang baru lalu jalankan ulang.
 2. Bangun DOCX tiap varian dengan Python yang punya `python-docx`:
    `python _tools/build_panduan.py`.
-3. Ekspor enam DOCX ke PDF ke `_build/pdf_varian/`.
+3. Ekspor semua DOCX ke PDF ke `_build/pdf_varian/`.
 4. Gabungkan dengan cover dan indeks memakai Python yang punya `pymupdf` (tercantum di
    `requirements.txt`):
    `python _tools/build_panduan_lengkap.py`. Hasilnya `Panduan_EAS_PLP_2B_Lengkap.pdf`.

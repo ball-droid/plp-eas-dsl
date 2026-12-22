@@ -1,0 +1,7 @@
+(* EBNF aturan DSL pemeriksa penamaan identifier Java dengan larangan duplikat *)
+program            = perintah , { perintah } ;
+perintah           = aturan | larangan_duplikat ;
+aturan             = "check" , jenis , "uses" , konvensi , ";" ;
+larangan_duplikat = "forbid" , "duplicate" , "for" , jenis , ";" ;
+jenis              = "class" | "interface" | "enum" | "enum_constant" | "field" | "constant" | "method" | "parameter" | "local" ;
+konvensi          = "PascalCase" | "camelCase" | "snake_case" | "UPPER_SNAKE_CASE" ;
